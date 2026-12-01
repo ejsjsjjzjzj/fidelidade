@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meu cartão fidelidade</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <strong id="loja-nome">Cartão fidelidade</strong>
+      <span id="demo-badge" class="badge hidden">modo demonstração</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- erro geral (loja não encontrada etc.) -->
+    <div id="erro" class="card hidden"></div>
+
+    <!-- 1) pede o telefone -->
+    <form id="tel-form" class="card">
+      <h2>Veja seus pontos</h2>
+      <p class="muted" id="regra">Sem app e sem cartão de papel. Basta o seu telefone.</p>
+      <label>Seu telefone
+        <input type="tel" id="tel" inputmode="numeric" placeholder="(11) 99999-9999" autocomplete="tel" required>
+      </label>
+      <button class="btn primary big" type="submit">Ver meus pontos</button>
+      <p id="tel-msg" class="msg"></p>
+    </form>
+
+    <!-- 2) telefone ainda não cadastrado -->
+    <form id="novo-form" class="card hidden">
+      <h2>Ainda não te conhecemos</h2>
+      <p class="muted">Entre no programa e comece a juntar pontos na próxima compra.</p>
+      <label>Seu nome (opcional)
+        <input id="nome" maxlength="60" autocomplete="given-name">
+      </label>
+      <button class="btn primary big" type="submit">Entrar no programa</button>
+      <button class="btn ghost" type="button" id="novo-voltar">Voltar</button>
+    </form>
+
+    <!-- 3) cartão -->
+    <div id="cartao" class="card hidden">
+      <div class="cliente-head">
+        <span class="cliente-nome" id="c-nome"></span>
+        <span class="muted" id="c-tel"></span>
+      </div>
+      <div class="stamps" id="c-stamps"></div>
+      <p class="pontos-txt" id="c-txt"></p>
+      <div id="c-premio" class="premio-box hidden"></div>
+      <p class="muted" id="c-dica">Mostre seu telefone ao atendente para ganhar pontos. A tela atualiza sozinha.</p>
+      <button class="btn ghost" type="button" id="c-sair">Não sou eu / trocar telefone</button>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="brand.js"></script>
+  <script src="cliente.js"></script>
+</body>
+</html>

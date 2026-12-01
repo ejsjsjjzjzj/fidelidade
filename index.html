@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fidelidade — Painel do lojista</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- LOGIN (só aparece com Supabase configurado) -->
+  <section id="login" class="center hidden">
+    <form id="login-form" class="card narrow">
+      <h1>Fidelidade</h1>
+      <p class="muted">Entre para gerenciar o programa de pontos da sua loja.</p>
+      <label>E-mail <input type="email" id="login-email" required autocomplete="email"></label>
+      <label>Senha <input type="password" id="login-senha" required minlength="6" autocomplete="current-password"></label>
+      <button type="submit" class="btn primary" data-mode="in">Entrar</button>
+      <button type="button" id="btn-signup" class="btn ghost">Criar conta</button>
+      <p id="login-msg" class="msg"></p>
+    </form>
+  </section>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div>
+        <strong id="loja-nome">Minha loja</strong>
+        <span id="demo-badge" class="badge hidden">modo demonstração</span>
+      </div>
+      <button id="btn-sair" class="btn ghost small hidden">Sair</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="atendimento">Atendimento</button>
+      <button class="tab" data-tab="clientes">Clientes</button>
+      <button class="tab" data-tab="painel">Painel</button>
+      <button class="tab" data-tab="config">Config</button>
+    </nav>
+
+    <main>
+      <!-- ATENDIMENTO -->
+      <section id="tab-atendimento" class="panel">
+        <form id="busca-form" class="card">
+          <label>Telefone do cliente
+            <input type="tel" id="busca-tel" inputmode="numeric" placeholder="(11) 99999-9999" autocomplete="off">
+          </label>
+          <button class="btn primary big" type="submit">Buscar cliente</button>
+        </form>
+        <div id="resultado"></div>
+      </section>
+
+      <!-- CLIENTES -->
+      <section id="tab-clientes" class="panel hidden">
+        <div class="card">
+          <input type="search" id="filtro" placeholder="Filtrar por nome ou telefone">
+          <div id="lista-clientes"></div>
+        </div>
+      </section>
+
+      <!-- PAINEL -->
+      <section id="tab-painel" class="panel hidden">
+        <div id="stats" class="grid"></div>
+        <div class="card">
+          <h2>Clientes sumidos (+30 dias)</h2>
+          <p class="muted">Chame de volta pelo WhatsApp com um clique.</p>
+          <div id="sumidos"></div>
+        </div>
+      </section>
+
+      <!-- CONFIG -->
+      <section id="tab-config" class="panel hidden">
+        <form id="config-form" class="card">
+          <label>Nome da loja <input id="cfg-nome" required maxlength="60"></label>
+          <label>Pontos para ganhar o prêmio <input id="cfg-meta" type="number" min="2" max="50" required></label>
+          <label>Prêmio <input id="cfg-premio" required maxlength="60" placeholder="Café grátis"></label>
+          <button class="btn primary" type="submit">Salvar</button>
+          <p id="cfg-msg" class="msg"></p>
+        </form>
+        <div class="card">
+          <h2>Página do cliente</h2>
+          <p class="muted">Imprima este QR code e deixe no balcão. O cliente aponta o celular e vê os pontos dele.</p>
+          <canvas id="qr" width="220" height="220" class="qr"></canvas>
+          <input id="link-cliente" readonly onclick="this.select()">
+          <div class="actions">
+            <button type="button" id="btn-copiar" class="btn ghost">Copiar link</button>
+            <a id="btn-abrir-cliente" class="btn ghost" href="cliente.html" target="_blank" rel="noopener">Abrir página do cliente</a>
+            <a id="btn-cartaz" class="btn primary" href="cartaz.html" target="_blank" rel="noopener">Imprimir cartaz com QR code</a>
+          </div>
+        </div>
+        <div id="demo-reset" class="card hidden">
+          <p class="muted">Modo demonstração: os dados ficam só neste navegador.</p>
+          <button id="btn-reset" class="btn ghost">Resetar dados de exemplo</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="config.js"></script>
+  <script src="brand.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

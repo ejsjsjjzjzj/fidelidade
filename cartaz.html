@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartaz — Cartão fidelidade</title>
+  <style>
+    :root { --accent: #22f2b0; --accent-ink: #062b20; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9e9ef; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; }
+    .bar { text-align: center; padding: 12px; }
+    .bar button { padding: 12px 22px; font-size: 1rem; border-radius: 10px; border: 0; background: #111; color: #fff; cursor: pointer; }
+    .bar p { margin: 8px 0 0; color: #555; font-size: .9rem; }
+    .folha { width: 148mm; min-height: 210mm; margin: 12px auto 32px; background: #fff; padding: 14mm 12mm; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6mm; box-shadow: 0 6px 24px #0003; border-top: 10mm solid var(--accent); }
+    .folha img.logo { max-height: 28mm; max-width: 80%; }
+    h1 { margin: 0; font-size: 12mm; line-height: 1.1; }
+    .sub { font-size: 6mm; margin: 0; color: #333; }
+    canvas { width: 80mm; height: 80mm; }
+    .regra { font-size: 6.5mm; font-weight: 700; background: var(--accent); color: var(--accent-ink); padding: 4mm 6mm; border-radius: 4mm; margin: 0; }
+    .passos { font-size: 4.8mm; color: #333; margin: 0; line-height: 1.5; }
+    .url { font-size: 3.2mm; color: #777; word-break: break-all; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      .bar { display: none; }
+      .folha { margin: 0; box-shadow: none; width: 100%; min-height: 0; height: 100vh; }
+      @page { size: A5; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button onclick="window.print()">Imprimir cartaz (A5)</button>
+    <p>Dica: em "Imprimir", escolha tamanho A5 ou A4 e desmarque "Cabeçalhos e rodapés".</p>
+  </div>
+
+  <div class="folha" id="folha">
+    <h1 id="nome">Cartão fidelidade</h1>
+    <p class="sub">Junte pontos e ganhe: <strong id="premio"></strong></p>
+    <canvas id="qr" width="480" height="480"></canvas>
+    <p class="regra" id="regra">Escaneie e veja seus pontos</p>
+    <p class="passos">1. Aponte a câmera do celular para o código<br>2. Digite seu telefone<br>3. Mostre o telefone ao atendente para ganhar pontos</p>
+    <p class="url" id="url"></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="config.js"></script>
+  <script src="brand.js"></script>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var slug = q.get("loja") || "";
+      var nome = q.get("nome") || "Cartão fidelidade";
+      var meta = q.get("meta") || "10";
+      var premio = q.get("premio") || "um prêmio";
+      document.getElementById("nome").textContent = nome;
+      document.getElementById("premio").textContent = premio;
+      document.getElementById("regra").textContent = "A cada compra, 1 ponto. " + meta + " pontos = " + premio + "!";
+
+      // logo da marca (config.js), se houver
+      var b = (window.FIDELIDADE_CONFIG || {}).BRAND || {};
+      if (b.logo) {
+        var img = document.createElement("img");
+        img.className = "logo"; img.src = b.logo; img.alt = "";
+        img.onerror = function () { img.remove(); };
+        document.getElementById("folha").prepend(img);
+      }
+
+      var u = new URL("cliente.html", location.href);
+      if (slug) u.searchParams.set("loja", slug);
+      var link = u.toString();
+      document.getElementById("url").textContent = link;
+
+      var cv = document.getElementById("qr"), ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+      if (!window.qrcode) { document.getElementById("regra").textContent = "Sem internet: use o link abaixo"; return; }
+      var qr = window.qrcode(0, "M"); qr.addData(link); qr.make();
+      var n = qr.getModuleCount(), cell = Math.floor(cv.width / (n + 4)), off = Math.floor((cv.width - cell * n) / 2);
+      ctx.fillStyle = "#000";
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(off + c * cell, off + r * cell, cell, cell);
+    })();
+  </script>
+</body>
+</html>
